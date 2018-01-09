@@ -109,11 +109,11 @@
 
 <script>
 
-        //var transportType = signalR.TransportType.WebSockets;
+    var transportType = signalR.TransportType.LongPolling; //signalR.TransportType.WebSockets;
         //can also be ServerSentEvents or LongPolling
         var logger = new signalR.ConsoleLogger(signalR.LogLevel.Information);
-   // var chatHub = new signalR.HttpConnection(`http://${document.location.host}/chat`, { transport: transportType, logger: logger });
-    var chatHub = new signalR.HttpConnection(`http://${document.location.host}/chat`, { transport: signalR.TransportType.LongPolling,logger: logger });
+    var chatHub = new signalR.HttpConnection(`http://${document.location.host}/chat`, { transport: transportType, logger: logger });
+
         var chatConnection = new signalR.HubConnection(chatHub, logger);
 
         chatConnection.onClosed = e => {
@@ -121,10 +121,10 @@
        };
 
        chatConnection.on('Send', (message) => {
-           console.log('received message');
+           console.log(message);
        });
 
-       chatConnection.start().then(function () { send("Hello!"); } ).catch(err => {
+       chatConnection.start().then(function () { send("Hello!"); }).catch(err => {
            console.log('connection error');
        });
 
