@@ -31,5 +31,10 @@ namespace AgendaSignalR.Controllers
         {
             return View();
         }
+
+        public IActionResult testwebsockets()
+        {
+            return View();
+        }
     }
 }

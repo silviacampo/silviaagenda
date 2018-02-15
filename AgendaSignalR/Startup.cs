@@ -1,15 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using AgendaSignalR.Hubs;
-using System.Threading;
-using Microsoft.AspNetCore.SignalR;
+using AgendaSignalR.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using AgendaSignalR.Infrastructure.Abstract;
+using AgendaSignalR.Infrastructure.Concrete;
+using Microsoft.AspNetCore.Http;
 
 namespace AgendaSignalR
 {
@@ -30,9 +29,22 @@ namespace AgendaSignalR
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddDbContext<AgendaContext>(options => options.UseMySQL(Configuration.GetConnectionString("DefaultConnection")));
+
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IEventRepository, EventRepository>();
+            services.AddScoped<ILocationRepository, LocationRepository>();
+            services.AddScoped<ICommentRepository, CommentRepository>();
+            services.AddScoped<IAuthProvider, CustomAuthProvider>();
+            services.AddScoped<ITokenProvider, TokenProvider>();
+
             // Add framework services.
-            services.AddMvc();
-            services.AddSignalR();
+            services.AddMvc().AddJsonOptions(options => options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore);
+
+            services.AddSignalR(options =>
+            {
+                options.JsonSerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
+            });
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -40,6 +52,10 @@ namespace AgendaSignalR
         {
             loggerFactory.AddConsole(Configuration.GetSection("Logging"));
             loggerFactory.AddDebug();
+
+            //always the first
+            PathString pathbase = new PathString("/agendasocket");
+            app.UsePathBase(pathbase);
 
             if (env.IsDevelopment())
             {
@@ -56,6 +72,7 @@ namespace AgendaSignalR
             app.UseSignalR(routes =>
             {
                 routes.MapHub<ChatHub>("chat");
+                routes.MapHub<EventsHub>("events");
             });
 
            /* TimerCallback callback = (x) => {
