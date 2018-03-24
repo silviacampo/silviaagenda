@@ -3,6 +3,8 @@
 using AgendaSignalR.Domain.Entities;
 using AgendaSignalR.DTO;
 using AgendaSignalR.Infrastructure.Abstract;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Newtonsoft.Json;
 using System;
@@ -29,7 +31,7 @@ namespace AgendaSignalR.Hubs
             //await this.Clients.Client("id").InvokeAsync("Send", message);
         }
 
-
+        //[Authorize(JwtBearerDefaults.AuthenticationScheme)]
         public async Task Get(string message)
         {
             GetEventsInput input = JsonConvert.DeserializeObject<GetEventsInput>(message);

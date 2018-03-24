@@ -9,6 +9,9 @@ using Microsoft.EntityFrameworkCore;
 using AgendaSignalR.Infrastructure.Abstract;
 using AgendaSignalR.Infrastructure.Concrete;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 
 namespace AgendaSignalR
 {
@@ -31,12 +34,25 @@ namespace AgendaSignalR
         {
             services.AddDbContext<AgendaContext>(options => options.UseMySQL(Configuration.GetConnectionString("DefaultConnection")));
 
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options => 
+            {
+                options.Audience = "http://localhost:61007/"; //this server
+                options.Authority = "https://test.silviacampo.com/tokena"; //authentication server
+                //options.AutomaticAuthenticate = false;
+                options.RequireHttpsMetadata = false;
+            });
+
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IEventRepository, EventRepository>();
             services.AddScoped<ILocationRepository, LocationRepository>();
             services.AddScoped<ICommentRepository, CommentRepository>();
             services.AddScoped<IAuthProvider, CustomAuthProvider>();
             services.AddScoped<ITokenProvider, TokenProvider>();
+
+
+
+            // Configure using a sub-section of the appsettings.json file.
+            //services.Configure<TokenDomainOptions>(Configuration.GetSection("TokenDomain"));
 
             // Add framework services.
             services.AddMvc().AddJsonOptions(options => options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore);
@@ -45,6 +61,7 @@ namespace AgendaSignalR
             {
                 options.JsonSerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
             });
+
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -66,6 +83,8 @@ namespace AgendaSignalR
             {
                 app.UseExceptionHandler("/Home/Error");
             }
+
+            app.UseAuthentication();
 
             app.UseStaticFiles();
 

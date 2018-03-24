@@ -6,6 +6,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="wwwroot\lib\bootstrap\bootstrap-less\**" />
+    <Content Remove="wwwroot\lib\bootstrap\bootstrap-less\**" />
+    <EmbeddedResource Remove="wwwroot\lib\bootstrap\bootstrap-less\**" />
+    <None Remove="wwwroot\lib\bootstrap\bootstrap-less\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.All" Version="2.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR" Version="1.0.0-alpha2-final" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="1.0.0-alpha2-final" />
