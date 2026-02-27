@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using AgendaSignalR.Auth;
 
 namespace AgendaSignalR
 {
@@ -34,10 +35,10 @@ namespace AgendaSignalR
         {
             services.AddDbContext<AgendaContext>(options => options.UseMySQL(Configuration.GetConnectionString("DefaultConnection")));
 
-            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options => 
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
             {
                 options.Audience = "http://localhost:61007/"; //this server
-                options.Authority = "https://test.silviacampo.com/tokena"; //authentication server
+                options.Authority = "https://agenda.silviacampo.com/tokena"; //authentication server
                 //options.AutomaticAuthenticate = false;
                 options.RequireHttpsMetadata = false;
             });
@@ -84,9 +85,11 @@ namespace AgendaSignalR
                 app.UseExceptionHandler("/Home/Error");
             }
 
-            app.UseAuthentication();
-
             app.UseStaticFiles();
+
+            app.UseJwtSignalRAuthentication();
+
+            app.UseAuthentication();
 
             app.UseSignalR(routes =>
             {

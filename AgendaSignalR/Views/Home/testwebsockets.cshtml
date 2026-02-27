@@ -123,9 +123,9 @@
 
         function updateTarget(target) {
             if (window.location.protocol == 'http:') {
-                document.getElementById('target').value = 'http://' + window.location.host + target;
+                document.getElementById('target').value = 'http://' + window.location.host + target + '?authtoken=123456';
             } else {
-                document.getElementById('target').value = 'https://' + window.location.host + target;
+                document.getElementById('target').value = 'https://' + window.location.host + target + '?authtoken=123456';
             }
         }
 
